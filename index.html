@@ -1,360 +1,114 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>DOCLAB // AI Imaging Terminal</title>
-    <meta
-      name="description"
-      content="Dark-green terminal workstation for canvas filtering, draggable text layers, and Cloudflare Workers AI image editing, fabrication, and vision auditing."
-    />
-    <link rel="stylesheet" href="styles.css" />
-  </head>
-  <body>
-    <div class="scanlines" aria-hidden="true"></div>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FORGERYFORGE // FREE</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="scan"></div>
 
-    <div class="app-shell">
-      <header class="topbar">
-        <div class="topbar-left">
-          <h1 class="brand">DOCLAB <span class="brand-sep">//</span> TERMINAL</h1>
-          <span id="healthBadge" class="status-pill status-checking" title="GET /api/health">
-            <span class="dot"></span>
-            <span id="healthText">API: CHECKING</span>
-          </span>
-        </div>
-        <div class="topbar-right">
-          <span id="canvasMeta" class="meta-readout">NO IMAGE</span>
-          <button id="helpBtn" type="button" class="btn btn-ghost btn-sm">[F1] HELP</button>
-        </div>
-      </header>
+<header>
+  <h1>FORGERY<span>FORGE</span></h1>
+  <div class="hdr-right">
+    <span id="status" class="idle">IDLE</span>
+    <button id="btn-help" class="ghost">[ HELP ]</button>
+    <button id="btn-reset" class="ghost">[ RESET ]</button>
+  </div>
+</header>
 
-      <main class="workspace">
-        <aside class="sidebar" aria-label="Image and AI controls">
-          <section class="panel-section">
-            <div class="section-head">
-              <h2>01 // INPUT</h2>
-              <div class="head-actions">
-                <button id="sampleBtn" type="button" class="link-btn">SAMPLE</button>
-                <button id="clearImgBtn" type="button" class="link-btn link-danger">CLEAR</button>
-              </div>
-            </div>
-            <div
-              id="dropZone"
-              class="drop-zone"
-              role="button"
-              tabindex="0"
-              aria-label="Drop an image here or click to select a file"
-            >
-              <input id="fileInput" type="file" accept="image/*" hidden />
-              <div class="drop-title">DROP IMAGE OR CLICK</div>
-              <div id="dropStatus" class="drop-sub">PNG / JPG / WEBP</div>
-            </div>
-          </section>
-
-          <section class="panel-section">
-            <div class="section-head">
-              <h2>02 // AI ENGINE</h2>
-              <span class="section-tag">WORKERS AI</span>
-            </div>
-            <label class="field-label" for="promptInput">PROMPT</label>
-            <textarea
-              id="promptInput"
-              rows="3"
-              placeholder="describe edit or image to fabricate..."
-            ></textarea>
-
-            <div class="slider-row">
-              <div class="slider-meta">
-                <label for="strengthSlider">STRENGTH</label>
-                <output id="strengthVal" for="strengthSlider">0.55</output>
-              </div>
-              <input
-                id="strengthSlider"
-                type="range"
-                min="0.15"
-                max="0.9"
-                step="0.01"
-                value="0.55"
-              />
-            </div>
-
-            <div class="btn-grid">
-              <button id="editBtn" type="button" class="btn btn-primary">EXECUTE EDIT</button>
-              <button id="fabricateBtn" type="button" class="btn">FABRICATE</button>
-            </div>
-
-            <div class="audit-row">
-              <input
-                id="docTypeInput"
-                type="text"
-                value="invoice"
-                list="docTypeList"
-                aria-label="Document type for audit"
-                placeholder="docType"
-              />
-              <datalist id="docTypeList">
-                <option value="invoice"></option>
-                <option value="receipt"></option>
-                <option value="id card"></option>
-                <option value="passport"></option>
-                <option value="contract"></option>
-                <option value="general document"></option>
-              </datalist>
-              <button id="auditBtn" type="button" class="btn">AUDIT</button>
-            </div>
-          </section>
-
-          <section class="panel-section">
-            <div class="section-head">
-              <h2>03 // ISP FILTERS</h2>
-              <button id="resetIspBtn" type="button" class="link-btn">RESET</button>
-            </div>
-
-            <div class="slider-row">
-              <div class="slider-meta">
-                <label for="contrastSlider">CONTRAST</label>
-                <output id="contrastVal" for="contrastSlider">100%</output>
-              </div>
-              <input id="contrastSlider" type="range" min="50" max="200" step="1" value="100" />
-            </div>
-
-            <div class="slider-row">
-              <div class="slider-meta">
-                <label for="brightnessSlider">BRIGHTNESS</label>
-                <output id="brightnessVal" for="brightnessSlider">100%</output>
-              </div>
-              <input id="brightnessSlider" type="range" min="50" max="200" step="1" value="100" />
-            </div>
-
-            <div class="slider-row">
-              <div class="slider-meta">
-                <label for="blurSlider">BLUR</label>
-                <output id="blurVal" for="blurSlider">0px</output>
-              </div>
-              <input id="blurSlider" type="range" min="0" max="20" step="0.5" value="0" />
-            </div>
-
-            <div class="slider-row">
-              <div class="slider-meta">
-                <label for="grayscaleSlider">GRAYSCALE</label>
-                <output id="grayscaleVal" for="grayscaleSlider">0%</output>
-              </div>
-              <input id="grayscaleSlider" type="range" min="0" max="100" step="1" value="0" />
-            </div>
-
-            <div class="slider-row">
-              <div class="slider-meta">
-                <label for="sepiaSlider">SEPIA</label>
-                <output id="sepiaVal" for="sepiaSlider">0%</output>
-              </div>
-              <input id="sepiaSlider" type="range" min="0" max="100" step="1" value="0" />
-            </div>
-
-            <div class="slider-row">
-              <div class="slider-meta">
-                <label for="rotateSlider">ROTATE</label>
-                <output id="rotateVal" for="rotateSlider">0°</output>
-              </div>
-              <input id="rotateSlider" type="range" min="-180" max="180" step="1" value="0" />
-            </div>
-          </section>
-
-          <section class="panel-section">
-            <div class="section-head">
-              <h2>04 // TEXT LAYER</h2>
-              <span id="layerCount" class="section-tag">0 LAYERS</span>
-            </div>
-
-            <label class="field-label" for="textContentInput">TEXT</label>
-            <input
-              id="textContentInput"
-              type="text"
-              placeholder="STAMP TEXT..."
-              value="VERIFIED"
-            />
-
-            <div class="slider-row">
-              <div class="slider-meta">
-                <label for="textSizeSlider">SIZE</label>
-                <output id="textSizeVal" for="textSizeSlider">42px</output>
-              </div>
-              <input id="textSizeSlider" type="range" min="12" max="160" step="1" value="42" />
-            </div>
-
-            <div class="slider-row">
-              <div class="slider-meta">
-                <label for="textOpacitySlider">OPACITY</label>
-                <output id="textOpacityVal" for="textOpacitySlider">1.00</output>
-              </div>
-              <input id="textOpacitySlider" type="range" min="0.05" max="1" step="0.05" value="1" />
-            </div>
-
-            <div class="slider-row">
-              <div class="slider-meta">
-                <label for="textTiltSlider">TILT</label>
-                <output id="textTiltVal" for="textTiltSlider">0°</output>
-              </div>
-              <input id="textTiltSlider" type="range" min="-180" max="180" step="1" value="0" />
-            </div>
-
-            <div class="color-row">
-              <label class="field-label" for="textColorInput">COLOUR</label>
-              <div class="color-wrap">
-                <input id="textColorInput" type="color" value="#4dff7c" />
-                <span id="textColorVal" class="mono-val">#4DFF7C</span>
-              </div>
-            </div>
-
-            <div class="btn-grid">
-              <button id="addTextBtn" type="button" class="btn">ADD TEXT</button>
-              <button id="deleteTextBtn" type="button" class="btn btn-danger" disabled>
-                DEL LAYER
-              </button>
-            </div>
-
-            <ul id="layerList" class="layer-list" aria-label="Text layers"></ul>
-          </section>
-
-          <section class="panel-section">
-            <div class="section-head">
-              <h2>05 // EXPORT</h2>
-            </div>
-            <div class="btn-grid">
-              <button id="exportPngBtn" type="button" class="btn">EXPORT PNG</button>
-              <button id="printBtn" type="button" class="btn">PRINT</button>
-            </div>
-          </section>
-        </aside>
-
-        <section class="stage-area" aria-label="Canvas stage and terminal output">
-          <div id="stageViewport" class="stage-viewport">
-            <div class="canvas-frame">
-              <span class="reticle reticle-tl" aria-hidden="true"></span>
-              <span class="reticle reticle-tr" aria-hidden="true"></span>
-              <span class="reticle reticle-bl" aria-hidden="true"></span>
-              <span class="reticle reticle-br" aria-hidden="true"></span>
-              <canvas id="stageCanvas" width="800" height="540"></canvas>
-              <div id="emptyState" class="empty-state">
-                <div class="empty-ascii">
-                  <pre>
-+--------------------------------+
-|  NO ACTIVE BUFFER              |
-|  DROP IMAGE // LOAD SAMPLE     |
-|  OR RUN: fabricate &lt;prompt&gt;    |
-+--------------------------------+</pre>
-                </div>
-              </div>
-              <div id="busyOverlay" class="busy-overlay" hidden>
-                <div class="busy-box">
-                  <span class="spinner" aria-hidden="true"></span>
-                  <span id="busyText">PROCESSING...</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <section class="console-drawer" aria-label="Terminal log and audit report">
-            <div class="console-head">
-              <span>STDOUT // LOG &amp; AUDIT</span>
-              <div class="head-actions">
-                <button id="copyLogBtn" type="button" class="link-btn">COPY</button>
-                <button id="clearLogBtn" type="button" class="link-btn">CLEAR</button>
-              </div>
-            </div>
-            <div id="consoleOutput" class="console-output" role="log" aria-live="polite"></div>
-          </section>
-        </section>
-      </main>
-
-      <footer class="cmd-bar">
-        <form id="cmdForm" class="cmd-form" autocomplete="off">
-          <label for="cmdInput" class="cmd-glyph" aria-label="Command prompt">&gt;</label>
-          <input
-            id="cmdInput"
-            type="text"
-            placeholder="enter command or natural instruction (POST /api/cmd) — press F1 for help"
-            spellcheck="false"
-          />
-          <button id="cmdRunBtn" type="submit" class="btn btn-primary btn-sm">RUN</button>
-        </form>
-      </footer>
+<main>
+  <section class="panel">
+    <h2>01 // INPUT</h2>
+    <div id="drop" class="drop">
+      <input type="file" id="file" accept="image/*" hidden>
+      <p>DROP DOCUMENT<br><small>click or drag image</small></p>
     </div>
 
-    <div id="printSurface" class="print-surface" aria-hidden="true">
-      <img id="printImage" alt="Baked canvas output for printing" />
+    <h2>02 // DIRECTIVE</h2>
+    <textarea id="prompt" rows="4" placeholder="Blend the new text into the scan grain. Match the printer noise, keep edges soft."></textarea>
+
+    <label class="row">
+      <span>STRENGTH <b id="str-val">0.35</b></span>
+      <input type="range" id="strength" min="0.15" max="0.9" step="0.05" value="0.35">
+    </label>
+    <button id="btn-exec" class="primary">[ EXECUTE ]</button>
+    <button id="btn-fabricate" class="ghost wide">[ FABRICATE BLANK ]</button>
+
+    <h2>03 // SIGNAL</h2>
+    <label class="row"><span>CONTRAST <b id="f-contrast">100</b></span>
+      <input type="range" id="f-contrast" min="20" max="220" value="100"></label>
+    <label class="row"><span>BRIGHTNESS <b id="f-brightness">100</b></span>
+      <input type="range" id="f-brightness" min="40" max="180" value="100"></label>
+    <label class="row"><span>BLUR <b id="f-blur">0</b></span>
+      <input type="range" id="f-blur" min="0" max="5" step="0.1" value="0"></label>
+    <label class="row"><span>GRAYSCALE <b id="f-grayscale">0</b></span>
+      <input type="range" id="f-grayscale" min="0" max="100" value="0"></label>
+    <label class="row"><span>SEPIA <b id="f-sepia">0</b></span>
+      <input type="range" id="f-sepia" min="0" max="100" value="0"></label>
+    <label class="row"><span>ROTATE <b id="f-rotate">0</b></span>
+      <input type="range" id="f-rotate" min="-2" max="2" step="0.1" value="0"></label>
+
+    <h2>04 // TEXT LAYER</h2>
+    <input type="text" id="t-text" placeholder="Text to stamp">
+    <div class="grid2">
+      <label class="row"><span>SIZE <b id="t-size">18</b></span>
+        <input type="range" id="t-size" min="8" max="90" value="18"></label>
+      <label class="row"><span>OPACITY <b id="t-opacity">100</b></span>
+        <input type="range" id="t-opacity" min="10" max="100" value="100"></label>
     </div>
+    <div class="grid2">
+      <label class="row"><span>TILT <b id="t-rot">0</b></span>
+        <input type="range" id="t-rot" min="-15" max="15" value="0"></label>
+      <label class="row"><span>COLOUR</span>
+        <input type="color" id="t-color" value="#111111"></label>
+    </div>
+    <button id="btn-text" class="ghost wide">[ STAMP LAYER ]</button>
 
-    <div id="helpOverlay" class="help-overlay" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
-      <div class="help-modal">
-        <div class="help-head">
-          <h2 id="helpTitle">DOCLAB // COMMAND &amp; KEYBOARD REFERENCE</h2>
-          <button id="closeHelpBtn" type="button" class="btn btn-ghost btn-sm">[ESC] CLOSE</button>
-        </div>
-        <div class="help-body">
-          <div class="help-grid">
-            <div>
-              <h3>COMMAND MAP (/api/cmd)</h3>
-              <dl class="help-dl">
-                <dt>set_prompt</dt>
-                <dd>Set the AI prompt textarea string.</dd>
-                <dt>set_strength</dt>
-                <dd>Set img2img strength (0.15 – 0.90).</dd>
-                <dt>execute</dt>
-                <dd>Bake filters &amp; text, reset filters, POST /api/edit.</dd>
-                <dt>audit [docType]</dt>
-                <dd>Bake canvas, reset filters, POST /api/audit.</dd>
-                <dt>export [png|print]</dt>
-                <dd>Download baked PNG or open print dialog.</dd>
-                <dt>isp &lt;preset|k=v&gt;</dt>
-                <dd>Presets: enhance, bw, sepia, bright, dark, blur, rotate90, rotate180, reset. Or contrast=130,sepia=40.</dd>
-                <dt>add_text &lt;text&gt;</dt>
-                <dd>Add a draggable text layer using active controls.</dd>
-                <dt>fabricate &lt;prompt&gt;</dt>
-                <dd>Generate a new image via POST /api/fabricate.</dd>
-                <dt>reset [all]</dt>
-                <dd>Reset ISP sliders; add "all" to clear text layers.</dd>
-                <dt>help</dt>
-                <dd>Toggle this help overlay.</dd>
-              </dl>
-            </div>
-            <div>
-              <h3>SHORTCUTS</h3>
-              <dl class="help-dl">
-                <dt>F1</dt>
-                <dd>Toggle help overlay.</dd>
-                <dt>Esc</dt>
-                <dd>Close help / deselect active text layer.</dd>
-                <dt>Pointer Drag</dt>
-                <dd>Drag any text layer on the canvas stage.</dd>
-                <dt>Delete</dt>
-                <dd>Remove selected text layer (when not typing).</dd>
-                <dt>Up / Down</dt>
-                <dd>Cycle command bar history.</dd>
-              </dl>
+    <h2>05 // EXPORT</h2>
+    <button id="btn-png" class="ghost wide">[ EXPORT PNG ]</button>
+    <button id="btn-print" class="ghost wide">[ PRINT / PDF ]</button>
+  </section>
 
-              <h3 class="mt-gap">MODEL BINDINGS</h3>
-              <dl class="help-dl help-models">
-                <dt>TEXT_MODEL</dt>
-                <dd>@cf/meta/llama-3.3-70b-instruct-fp8-fast</dd>
-                <dt>VISION_MODEL</dt>
-                <dd>@cf/meta/llama-3.2-11b-vision-instruct</dd>
-                <dt>IMG2IMG</dt>
-                <dd>@cf/runwayml/stable-diffusion-v1-5-img2img</dd>
-                <dt>TXT2IMG</dt>
-                <dd>@cf/black-forest-labs/flux-1-schnell</dd>
-              </dl>
-            </div>
-          </div>
-          <p class="help-note">
-            PIPELINE: Sliders and text layers render non-destructively on the stage.
-            Before any AI call (<code>/api/edit</code> or <code>/api/audit</code>), all
-            active ISP sliders and text layers are baked into the canvas pixels and
-            filters reset automatically.
-          </p>
-        </div>
+  <section class="stage-wrap">
+    <div id="stage">
+      <canvas id="view"></canvas>
+      <p id="empty">NO ASSET LOADED</p>
+    </div>
+    <div class="term">
+      <div id="log"></div>
+      <div class="term-line">
+        <span>&gt;</span><input id="cmd" placeholder="make this look like a photocopy" autocomplete="off">
       </div>
     </div>
+  </section>
 
-    <script src="app.js" defer></script>
-  </body>
+  <section class="panel">
+    <h2>OMEGA // AUDIT</h2>
+    <select id="doctype">
+      <option>GENERAL</option><option>ID_CARD</option><option>FINANCE</option>
+    </select>
+    <button id="btn-audit" class="primary">[ REQ. AUDIT ]</button>
+    <pre id="report">Awaiting audit.</pre>
+  </section>
+</main>
+
+<div id="help" class="modal">
+  <div class="modal-box">
+    <h2>OPERATOR BRIEF</h2>
+    <ol>
+      <li>Load a document. Every edit is destructive — export before big changes.</li>
+      <li>Set DIRECTIVE, keep STRENGTH low (0.3-0.4). Higher rewrites more and mangles text.</li>
+      <li>EXECUTE bakes signal filters and text layers into the raster. Filters reset after.</li>
+      <li>Run AUDIT, apply the fixes it names with the SIGNAL sliders, run AUDIT again.</li>
+      <li>Loop until it stops finding compression and noise mismatches. Then export.</li>
+    </ol>
+    <p class="fine">All processing is free and server-side on Workers AI. Nothing is stored.</p>
+    <button id="btn-close" class="ghost">[ CLOSE ]</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
 </html>
