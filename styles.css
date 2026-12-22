@@ -965,4 +965,6 @@ input[type="color"] {
   .help-grid {
     grid-template-columns: 1fr;
   }
+.scan { pointer-events: none !important; }
+html, body { height: auto !important; overflow-y: auto !important; }
 }
